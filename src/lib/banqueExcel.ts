@@ -46,3 +46,22 @@ export function lireQuestionsBanque(lignes: unknown[][]): ResultatLecture {
 
   return { questions, invalides };
 }
+
+// Contenu du modèle téléchargeable : explications (ignorées à l'import, car avant la première question)
+// puis deux questions d'exemple. [X] = bonne réponse, [ ] = mauvaise réponse.
+export const LIGNES_MODELE: string[][] = [
+  ['Modèle d’import de questions - Banque de questions', ''],
+  ['Colonne A : « Q1. » suivi de l’énoncé (colonne B vide). Sous chaque question, une ligne par proposition : « [X] » (bonne réponse) ou « [ ] » (mauvaise) en colonne A, le texte de la proposition en colonne B.', ''],
+  ['Au moins 2 propositions et une bonne réponse par question. Plusieurs bonnes réponses possibles. Supprimez les deux exemples ci-dessous avant d’ajouter vos questions (les lignes d’explication, elles, sont ignorées).', ''],
+  ['', ''],
+  ['Q1.  Combien de joueurs d’une équipe peuvent être sur le terrain en même temps ?', ''],
+  ['[ ]  A', '5 joueurs'],
+  ['[X]  B', '7 joueurs dont le gardien'],
+  ['[ ]  C', '11 joueurs'],
+  ['', ''],
+  ['Q2.  Quelles sanctions progressives peuvent s’appliquer à un joueur ? (plusieurs bonnes réponses)', ''],
+  ['[X]  A', 'Avertissement'],
+  ['[X]  B', 'Exclusion temporaire de 2 minutes'],
+  ['[ ]  C', 'Remplacement du joueur par l’entraîneur'],
+  ['[X]  D', 'Disqualification'],
+];

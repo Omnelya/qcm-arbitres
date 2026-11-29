@@ -4,7 +4,7 @@ import BadgeStructure from '../../components/BadgeStructure';
 import { supabase } from '../../lib/supabaseClient';
 import { logActivity } from '../../lib/activityLog';
 import { chargerStructures, type Structure } from '../../lib/structures';
-import { lireQuestionsBanque, type ResultatLecture } from '../../lib/banqueExcel';
+import { lireQuestionsBanque, LIGNES_MODELE, type ResultatLecture } from '../../lib/banqueExcel';
 import { useAuth } from '../../hooks/useAuth';
 import { banqueMemorisee, memoriserBanque, oublierBanque, type PositionBanque } from '../../lib/dernierePage';
 
@@ -694,6 +694,24 @@ export default function Banque() {
     chargerStructures().then((r) => setStructures(r.structures));
   }, [charger]);
 
+  async function telechargerModele() {
+    const module = await import('xlsx-js-style');
+    const XLSX = module.default ?? module;
+    const feuille = XLSX.utils.aoa_to_sheet(LIGNES_MODELE);
+    feuille['!cols'] = [{ wch: 60 }, { wch: 50 }];
+    feuille['!merges'] = [0, 1, 2].map((r) => ({ s: { r, c: 0 }, e: { r, c: 1 } }));
+    feuille['!rows'] = [{ hpt: 22 }, { hpt: 48 }, { hpt: 48 }];
+    const aLaLigne = { wrapText: true, vertical: 'top' };
+    for (let r = 0; r < LIGNES_MODELE.length; r++) {
+      const c = feuille[XLSX.utils.encode_cell({ r, c: 0 })];
+      if (!c) continue;
+      c.s = r === 0 ? { font: { bold: true, sz: 14 } } : r <= 2 ? { alignment: aLaLigne, font: { italic: true } } : /^Q\d/.test(String(c.v)) ? { font: { bold: true } } : {};
+    }
+    const classeur = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(classeur, feuille, 'Questions');
+    XLSX.writeFile(classeur, 'Modele_import_banque_de_questions.xlsx');
+  }
+
   async function choisirFichier(e: ChangeEvent<HTMLInputElement>) {
     const fichier = e.target.files?.[0];
     e.target.value = '';
@@ -777,6 +795,12 @@ export default function Banque() {
 
           <section className="bg-surface border border-border rounded p-4 mb-4">
             <h2 className="font-bold mb-3">Importer un fichier Excel</h2>
+            <p className="text-sm text-muted mb-3">
+              Pas de fichier prêt ? Téléchargez le modèle, remplacez les deux questions d’exemple par les vôtres, puis importez-le ci-dessous.
+            </p>
+            <button type="button" onClick={telechargerModele} className="text-sm border border-border rounded-xl px-3 py-1.5 bg-canvas mb-4">
+              Télécharger le modèle Excel
+            </button>
             <label className="block text-sm text-muted mb-1" htmlFor="fichier-banque">
               Fichier (.xlsx)
             </label>
