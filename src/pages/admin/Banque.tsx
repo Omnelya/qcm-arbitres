@@ -698,14 +698,18 @@ export default function Banque() {
     const module = await import('xlsx-js-style');
     const XLSX = module.default ?? module;
     const feuille = XLSX.utils.aoa_to_sheet(LIGNES_MODELE);
-    feuille['!cols'] = [{ wch: 60 }, { wch: 50 }];
-    feuille['!merges'] = [0, 1, 2].map((r) => ({ s: { r, c: 0 }, e: { r, c: 1 } }));
-    feuille['!rows'] = [{ hpt: 22 }, { hpt: 48 }, { hpt: 48 }];
+    feuille['!cols'] = [{ wch: 60 }, { wch: 50 }, { wch: 16 }, { wch: 14 }];
+    feuille['!merges'] = [0, 1, 2, 3].map((r) => ({ s: { r, c: 0 }, e: { r, c: 3 } }));
+    feuille['!rows'] = [{ hpt: 22 }, { hpt: 34 }, { hpt: 34 }, { hpt: 34 }];
     const aLaLigne = { wrapText: true, vertical: 'top' };
+    const centre = { horizontal: 'center' };
     for (let r = 0; r < LIGNES_MODELE.length; r++) {
       const c = feuille[XLSX.utils.encode_cell({ r, c: 0 })];
-      if (!c) continue;
-      c.s = r === 0 ? { font: { bold: true, sz: 14 } } : r <= 2 ? { alignment: aLaLigne, font: { italic: true } } : /^Q\d/.test(String(c.v)) ? { font: { bold: true } } : {};
+      if (c) c.s = r === 0 ? { font: { bold: true, sz: 14 } } : r <= 3 ? { alignment: aLaLigne, font: { italic: true } } : /^Q\d/.test(String(c.v)) ? { font: { bold: true } } : {};
+      for (const col of [2, 3]) {
+        const cc = feuille[XLSX.utils.encode_cell({ r, c: col })];
+        if (cc && r >= 4) cc.s = { alignment: centre, ...(r === 4 ? { font: { bold: true } } : {}) };
+      }
     }
     const classeur = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(classeur, feuille, 'Questions');
@@ -822,6 +826,13 @@ export default function Banque() {
                 <div className="bg-canvas rounded-xl p-3 mb-3 text-sm">
                   <p className="font-semibold">{nomFichier}</p>
                   <p>{lecture.questions.length} question(s) prête(s) à importer.</p>
+                  {lecture.avertissements.length > 0 && (
+                    <p>
+                      {lecture.avertissements.length} valeur(s) de difficulté ou de règle non reconnue(s), laissée(s) vide(s) :{' '}
+                      {lecture.avertissements.slice(0, 10).join(' ; ')}
+                      {lecture.avertissements.length > 10 ? '…' : ''}
+                    </p>
+                  )}
                   {lecture.invalides.length > 0 && (
                     <p>
                       {lecture.invalides.length} question(s) inutilisable(s), ignorée(s) :{' '}
