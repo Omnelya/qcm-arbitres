@@ -698,9 +698,9 @@ export default function Banque() {
     const module = await import('xlsx-js-style');
     const XLSX = module.default ?? module;
     const feuille = XLSX.utils.aoa_to_sheet(LIGNES_MODELE);
-    feuille['!cols'] = [{ wch: 60 }, { wch: 50 }, { wch: 16 }, { wch: 14 }];
-    feuille['!merges'] = [0, 1, 2, 3].map((r) => ({ s: { r, c: 0 }, e: { r, c: 3 } }));
-    feuille['!rows'] = [{ hpt: 22 }, { hpt: 48 }, { hpt: 34 }, { hpt: 34 }];
+    feuille['!cols'] = [{ wch: 60 }, { wch: 50 }, { wch: 16 }, { wch: 14 }, { wch: 60 }];
+    feuille['!merges'] = [0, 1, 2, 3].map((r) => ({ s: { r, c: 0 }, e: { r, c: 4 } }));
+    feuille['!rows'] = [{ hpt: 22 }, { hpt: 48 }, { hpt: 48 }, { hpt: 34 }];
     const aLaLigne = { wrapText: true, vertical: 'top' };
     const centre = { horizontal: 'center' };
     for (let r = 0; r < LIGNES_MODELE.length; r++) {
@@ -710,6 +710,8 @@ export default function Banque() {
         const cc = feuille[XLSX.utils.encode_cell({ r, c: col })];
         if (cc && r >= 4) cc.s = { alignment: centre, ...(r === 4 ? { font: { bold: true } } : {}) };
       }
+      const ce = feuille[XLSX.utils.encode_cell({ r, c: 4 })];
+      if (ce && r >= 4) ce.s = { alignment: aLaLigne, ...(r === 4 ? { font: { bold: true } } : {}) };
     }
     const classeur = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(classeur, feuille, 'Questions');
