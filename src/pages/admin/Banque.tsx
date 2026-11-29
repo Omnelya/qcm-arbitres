@@ -700,7 +700,7 @@ export default function Banque() {
     const feuille = XLSX.utils.aoa_to_sheet(LIGNES_MODELE);
     feuille['!cols'] = [{ wch: 60 }, { wch: 50 }, { wch: 16 }, { wch: 14 }];
     feuille['!merges'] = [0, 1, 2, 3].map((r) => ({ s: { r, c: 0 }, e: { r, c: 3 } }));
-    feuille['!rows'] = [{ hpt: 22 }, { hpt: 34 }, { hpt: 34 }, { hpt: 34 }];
+    feuille['!rows'] = [{ hpt: 22 }, { hpt: 48 }, { hpt: 34 }, { hpt: 34 }];
     const aLaLigne = { wrapText: true, vertical: 'top' };
     const centre = { horizontal: 'center' };
     for (let r = 0; r < LIGNES_MODELE.length; r++) {

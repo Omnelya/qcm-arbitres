@@ -83,7 +83,7 @@ export function lireQuestionsBanque(lignes: unknown[][]): ResultatLecture {
 // Colonnes C (difficulté) et D (règle) : facultatives, à remplir sur la ligne de la question.
 export const LIGNES_MODELE: string[][] = [
   ['Modèle d’import de questions - Banque de questions', '', '', ''],
-  ['Colonne A : « Q1. » suivi de l’énoncé (colonne B vide). Sous chaque question, une ligne par proposition : « [X] » (bonne réponse) ou « [ ] » (mauvaise) en colonne A, le texte de la proposition en colonne B.', '', '', ''],
+  ['Colonne A : « Q1. » suivi de l’énoncé (colonne B vide). Sous chaque question, une ligne par proposition : « [X] » (bonne réponse) ou « [ ] » (mauvaise) en colonne A, le texte de la proposition en colonne B. Le nombre de propositions n’est pas limité (4, 5, 6… autant que nécessaire).', '', '', ''],
   ['Colonnes C et D (facultatives, sur la ligne de la question) : C = difficulté (Très facile, Facile, Moyen ou Difficile) ; D = règle (Règle 1 à Règle 18, ou RZC ; « 5 » suffit pour Règle 5).', '', '', ''],
   ['Au moins 2 propositions et une bonne réponse par question ; plusieurs bonnes réponses possibles. Supprimez les deux exemples ci-dessous avant d’ajouter vos questions (les lignes d’explication, elles, sont ignorées).', '', '', ''],
   ['', '', 'Difficulté', 'Règle'],
@@ -92,9 +92,10 @@ export const LIGNES_MODELE: string[][] = [
   ['[X]  B', '7 joueurs dont le gardien', '', ''],
   ['[ ]  C', '11 joueurs', '', ''],
   ['', '', '', ''],
-  ['Q2.  Quelles sanctions progressives peuvent s’appliquer à un joueur ? (plusieurs bonnes réponses)', '', 'Moyen', 'Règle 16'],
+  ['Q2.  Quelles sanctions progressives peuvent s’appliquer à un joueur ? (plusieurs bonnes réponses, ici 5 propositions)', '', 'Moyen', 'Règle 16'],
   ['[X]  A', 'Avertissement', '', ''],
   ['[X]  B', 'Exclusion temporaire de 2 minutes', '', ''],
   ['[ ]  C', 'Remplacement du joueur par l’entraîneur', '', ''],
   ['[X]  D', 'Disqualification', '', ''],
+  ['[ ]  E', 'Changement de gardien de but', '', ''],
 ];
