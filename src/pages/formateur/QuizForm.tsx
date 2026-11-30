@@ -592,13 +592,13 @@ export default function QuizForm() {
           libelle="Afficher la correction détaillée à l'arbitre à l'issue de la période"
           valeur={afficherCorrection}
           desactive={estPublie}
-          onChange={setAfficherCorrection}
+          onChange={(v) => { setAfficherCorrection(v); if (v) setCorrectionImmediate(false); }}
         />
         <Interrupteur
           libelle="Afficher la correction détaillée immédiatement après validation"
           valeur={correctionImmediate}
           desactive={estPublie}
-          onChange={setCorrectionImmediate}
+          onChange={(v) => { setCorrectionImmediate(v); if (v) setAfficherCorrection(false); }}
         />
         <Interrupteur
           libelle="Afficher à l'arbitre le nombre de réponses attendues (limite alors sa sélection à ce nombre)"
