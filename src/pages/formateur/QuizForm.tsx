@@ -1,3 +1,4 @@
+import Interrupteur from '../../components/Interrupteur';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import AppLayout from '../../components/AppLayout';
@@ -545,30 +546,21 @@ export default function QuizForm() {
         Ce que voit l'arbitre
       </label>
 
-      <label className="flex items-center gap-2 text-sm mb-1 py-2">
-        <input type="checkbox" checked={afficherScore} disabled={estPublie} onChange={(e) => setAfficherScore(e.target.checked)} />
-        Afficher le score à l'arbitre
-      </label>
-
-      <label className="flex items-center gap-2 text-sm mb-1 py-2 border-t border-border">
-        <input
-          type="checkbox"
-          checked={afficherCorrection}
-          disabled={estPublie}
-          onChange={(e) => setAfficherCorrection(e.target.checked)}
+      <div className="divide-y divide-border mb-4">
+        <Interrupteur libelle="Afficher le score à l'arbitre" valeur={afficherScore} desactive={estPublie} onChange={setAfficherScore} />
+        <Interrupteur
+          libelle="Afficher la correction détaillée à l'arbitre à l'issue de la période"
+          valeur={afficherCorrection}
+          desactive={estPublie}
+          onChange={setAfficherCorrection}
         />
-        Afficher la correction détaillée à l'arbitre à l'issue de la période
-      </label>
-
-      <label className="flex items-center gap-2 text-sm mb-4 py-2 border-t border-border">
-        <input
-          type="checkbox"
-          checked={afficherNombreAttendu}
-          disabled={estPublie}
-          onChange={(e) => setAfficherNombreAttendu(e.target.checked)}
+        <Interrupteur
+          libelle="Afficher à l'arbitre le nombre de réponses attendues (limite alors sa sélection à ce nombre)"
+          valeur={afficherNombreAttendu}
+          desactive={estPublie}
+          onChange={setAfficherNombreAttendu}
         />
-        Afficher à l'arbitre le nombre de réponses attendues (limite alors sa sélection à ce nombre)
-      </label>
+      </div>
 
       <button
         type="button"
