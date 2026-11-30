@@ -9,7 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 interface QuizDispo {
   id: string;
   title: string;
-  time_limit_minutes: number;
+  time_limit_minutes: number | null; // null = sans limite de temps
   period_end: string | null;
   attempt: { statut: 'a_commencer' | 'en_cours'; started_at: string | null };
   structures: Structure[];
@@ -133,7 +133,7 @@ export default function ArbitreAccueil() {
             <li key={q.id} className="bg-surface border border-border rounded p-3">
               <p className="text-sm font-medium mb-1">{q.title}</p>
               <BadgesStructures structures={q.structures} className="mb-1.5" />
-              <p className="text-xs text-muted mb-0.5">{q.time_limit_minutes} minutes</p>
+              <p className="text-xs text-muted mb-0.5">{q.time_limit_minutes === null ? 'Sans limite de temps' : `${q.time_limit_minutes} minutes`}</p>
               {q.period_end && (
                 <p className={`text-xs mb-3 ${urgent ? 'text-card-red font-medium' : 'text-muted'}`}>
                   Jusqu'au {formatEcheance(q.period_end)}
@@ -173,8 +173,17 @@ export default function ArbitreAccueil() {
           <div className="bg-surface border border-border rounded-lg p-5 max-w-sm w-full">
             <p className="text-sm font-semibold mb-3">{quizPourInstructions.title}</p>
             <ul className="text-sm text-muted flex flex-col gap-2 mb-5 list-disc pl-4">
-              <li>Durée : {quizPourInstructions.time_limit_minutes} minutes, décompte automatique dès le démarrage.</li>
-              <li>À la fin du temps imparti, le QCM est envoyé automatiquement avec les réponses déjà cochées.</li>
+              {quizPourInstructions.time_limit_minutes === null ? (
+                <>
+                  <li>Pas de limite de temps : répondez à votre rythme.</li>
+                  <li>À la fin de la période du QCM, il est envoyé automatiquement avec les réponses déjà cochées.</li>
+                </>
+              ) : (
+                <>
+                  <li>Durée : {quizPourInstructions.time_limit_minutes} minutes, décompte automatique dès le démarrage.</li>
+                  <li>À la fin du temps imparti, le QCM est envoyé automatiquement avec les réponses déjà cochées.</li>
+                </>
+              )}
               <li>Une fois validé, l'envoi est définitif.</li>
             </ul>
             <div className="flex gap-2">

@@ -45,6 +45,7 @@ export default function QuizForm() {
   const [titre, setTitre] = useState('');
   const [statut, setStatut] = useState<'draft' | 'published' | null>(null);
   const [dureeMinutes, setDureeMinutes] = useState(20);
+  const [tempsLimite, setTempsLimite] = useState(true); // Non = pas de compte à rebours, la copie part à la fin de la période
   const [afficherScore, setAfficherScore] = useState(true);
   const [afficherCorrection, setAfficherCorrection] = useState(true);
   const [afficherNombreAttendu, setAfficherNombreAttendu] = useState(true);
@@ -123,7 +124,8 @@ export default function QuizForm() {
 
         setTitre(quiz.title);
         setStatut(quiz.status);
-        setDureeMinutes(quiz.time_limit_minutes);
+        setDureeMinutes(quiz.time_limit_minutes ?? 20);
+        setTempsLimite(quiz.time_limit_minutes !== null);
         setAfficherScore(quiz.show_score);
         setAfficherCorrection(quiz.show_correction);
         setAfficherNombreAttendu(quiz.show_expected_count);
@@ -143,6 +145,7 @@ export default function QuizForm() {
   async function sauvegarderAutomatiquement(valeurs: {
     titre: string;
     dureeMinutes: number;
+    tempsLimite: boolean;
     afficherScore: boolean;
     afficherCorrection: boolean;
     afficherNombreAttendu: boolean;
@@ -158,9 +161,9 @@ export default function QuizForm() {
       setMessageSauvegarde('Donnez un titre au QCM pour que les modifications soient enregistrées.');
       return;
     }
-    if (!valeurs.dateDebut || !valeurs.dateFin || !(valeurs.dureeMinutes >= 1)) {
+    if (!valeurs.dateDebut || !valeurs.dateFin || (valeurs.tempsLimite && !(valeurs.dureeMinutes >= 1))) {
       setEtatSauvegarde('erreur');
-      setMessageSauvegarde('Renseignez la durée et les deux dates pour que les modifications soient enregistrées.');
+      setMessageSauvegarde('Renseignez la durée (si le temps est limité) et les deux dates pour que les modifications soient enregistrées.');
       return;
     }
     setEtatSauvegarde('en_cours');
@@ -170,7 +173,7 @@ export default function QuizForm() {
       .from('quizzes')
       .update({
         title: valeurs.titre,
-        time_limit_minutes: valeurs.dureeMinutes,
+        time_limit_minutes: valeurs.tempsLimite ? valeurs.dureeMinutes : null,
         show_score: valeurs.afficherScore,
         show_correction: valeurs.afficherCorrection,
         show_expected_count: valeurs.afficherNombreAttendu,
@@ -221,6 +224,7 @@ export default function QuizForm() {
     const valeurs = {
       titre,
       dureeMinutes,
+      tempsLimite,
       afficherScore,
       afficherCorrection,
       afficherNombreAttendu,
@@ -251,6 +255,7 @@ export default function QuizForm() {
     statut,
     titre,
     dureeMinutes,
+    tempsLimite,
     afficherScore,
     afficherCorrection,
     afficherNombreAttendu,
@@ -298,7 +303,7 @@ export default function QuizForm() {
     const payload: Record<string, unknown> = {
       formateur_id: session.user.id,
       title: titre,
-      time_limit_minutes: dureeMinutes,
+      time_limit_minutes: tempsLimite ? dureeMinutes : null,
       show_score: afficherScore,
       show_correction: afficherCorrection,
       show_expected_count: afficherNombreAttendu,
@@ -490,15 +495,24 @@ export default function QuizForm() {
         className="w-full border border-border rounded px-3 py-2 mb-4 disabled:bg-canvas disabled:text-muted"
       />
 
-      <label className="block text-sm text-muted mb-1">Limite de temps (minutes)</label>
-      <input
-        type="number"
-        min={1}
-        value={dureeMinutes}
-        disabled={estPublie}
-        onChange={(e) => setDureeMinutes(Number(e.target.value))}
-        className="w-28 border border-border rounded px-3 py-2 mb-2 disabled:bg-canvas disabled:text-muted"
-      />
+      <Interrupteur libelle="Temps limité pour répondre" valeur={tempsLimite} desactive={estPublie} onChange={setTempsLimite} />
+      {tempsLimite ? (
+        <>
+          <label className="block text-sm text-muted mb-1">Limite de temps (minutes)</label>
+          <input
+            type="number"
+            min={1}
+            value={dureeMinutes}
+            disabled={estPublie}
+            onChange={(e) => setDureeMinutes(Number(e.target.value))}
+            className="w-28 border border-border rounded px-3 py-2 mb-2 disabled:bg-canvas disabled:text-muted"
+          />
+        </>
+      ) : (
+        <p className="text-xs text-muted mb-2">
+          Pas de compte à rebours : l'arbitre répond à son rythme, et ses réponses sont envoyées automatiquement à la fin de la période du QCM.
+        </p>
+      )}
 
       <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-3 mt-6 pt-4 border-t border-border">
         Période et diffusion

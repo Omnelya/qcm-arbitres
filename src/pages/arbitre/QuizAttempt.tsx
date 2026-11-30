@@ -51,6 +51,7 @@ export default function QuizAttempt() {
   const [dureeTotale, setDureeTotale] = useState(0);
   // Heure de fin de la période, si elle arrive avant la fin du temps imparti
   const [finParPeriode, setFinParPeriode] = useState<number | null>(null);
+  const [sansLimite, setSansLimite] = useState(false);
   const [soumission, setSoumission] = useState(false);
   const [navigationEnCours, setNavigationEnCours] = useState(false);
   const [confirmationEnvoi, setConfirmationEnvoi] = useState(false);
@@ -126,7 +127,10 @@ export default function QuizAttempt() {
       // arrive avant : les réponses déjà cochées sont alors envoyées
       // automatiquement, l'arbitre ne peut plus rien modifier.
       const finTemps =
-        new Date(attempt.started_at).getTime() + quiz.time_limit_minutes * 60_000 + MARGE_DEMARRAGE_MS;
+        quiz.time_limit_minutes === null
+          ? Infinity // sans limite de temps : seule la fin de la période compte
+          : new Date(attempt.started_at).getTime() + quiz.time_limit_minutes * 60_000 + MARGE_DEMARRAGE_MS;
+      setSansLimite(quiz.time_limit_minutes === null);
       const finPeriode = quiz.period_end ? new Date(quiz.period_end).getTime() : Infinity;
       const limite = Math.min(finTemps, finPeriode);
       // Durée réellement disponible depuis le début (barre pleine au départ)
@@ -307,12 +311,16 @@ export default function QuizAttempt() {
         <span className="text-xs text-muted">
           Question {indexActuel + 1} / {questions.length}
         </span>
-        <div className={`flex items-baseline gap-1.5 ${tempsCritique ? 'text-card-red' : 'text-pitch-dark'}`}>
-          <span className="text-3xl font-bold tabular-nums leading-none">{formatTemps(tempsRestant)}</span>
-          <span className="text-xs font-medium">restantes</span>
-        </div>
+        {sansLimite ? (
+          <span className="text-sm font-semibold text-pitch-dark">Sans limite de temps</span>
+        ) : (
+          <div className={`flex items-baseline gap-1.5 ${tempsCritique ? 'text-card-red' : 'text-pitch-dark'}`}>
+            <span className="text-3xl font-bold tabular-nums leading-none">{formatTemps(tempsRestant)}</span>
+            <span className="text-xs font-medium">restantes</span>
+          </div>
+        )}
       </div>
-      <div className="h-1 bg-canvas rounded overflow-hidden mb-3">
+      <div className={`h-1 bg-canvas rounded overflow-hidden mb-3 ${sansLimite ? 'hidden' : ''}`}>
         <div
           className={`h-full ${tempsCritique ? 'bg-card-red' : 'bg-pitch'}`}
           style={{
@@ -323,7 +331,14 @@ export default function QuizAttempt() {
         />
       </div>
 
-      {finParPeriode && (
+      {finParPeriode && sansLimite && (
+        <p className="text-xs text-muted bg-canvas rounded px-3 py-2 mb-3">
+          Ce QCM n'a pas de limite de temps. À la fin de la période (
+          {new Date(finParPeriode).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+          ), vos réponses déjà cochées seront envoyées automatiquement.
+        </p>
+      )}
+      {finParPeriode && !sansLimite && (
         <p className="text-xs text-card-yellow bg-card-yellow-bg rounded px-3 py-2 mb-3">
           La période de ce QCM se termine à{' '}
           {new Date(finParPeriode).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} : vos
