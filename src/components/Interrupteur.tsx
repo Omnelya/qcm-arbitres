@@ -21,7 +21,7 @@ export default function Interrupteur({
         disabled={desactive}
         onClick={() => onChange(!valeur)}
         className={
-          'relative shrink-0 w-[72px] h-8 rounded-full transition-colors disabled:opacity-60 ' + (valeur ? 'bg-pitch' : 'bg-border')
+          'relative shrink-0 w-[72px] h-8 min-h-0 rounded-full transition-colors disabled:opacity-60 ' + (valeur ? 'bg-pitch' : 'bg-border')
         }
       >
         <span aria-hidden="true" className={'absolute top-1/2 -translate-y-1/2 text-xs font-semibold ' + (valeur ? 'left-3 text-white' : 'right-3 text-muted')}>
