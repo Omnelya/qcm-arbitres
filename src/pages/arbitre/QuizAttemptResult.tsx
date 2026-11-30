@@ -85,12 +85,12 @@ export default function QuizAttemptResult() {
 
       const { data: quiz } = await supabase
         .from('quizzes')
-        .select('title, show_score, show_correction, period_end')
+        .select('title, show_score, show_correction, show_correction_immediate, period_end')
         .eq('id', quizId)
         .single();
       setTitre(quiz?.title ?? '');
       setShowScore(quiz?.show_score ?? false);
-      setShowCorrection(quiz?.show_correction ?? false);
+      setShowCorrection((quiz?.show_correction || quiz?.show_correction_immediate) ?? false);
       setPeriodeFin(quiz?.period_end ?? null);
 
       const { data: scoreEnDirect } = await supabase.rpc('calculer_score_global', {
@@ -98,7 +98,7 @@ export default function QuizAttemptResult() {
       });
       setScore(scoreEnDirect ?? null);
 
-      if (quiz?.show_correction) {
+      if (quiz?.show_correction || quiz?.show_correction_immediate) {
         const { data: detail, error } = await supabase.rpc('get_exam_results', {
           p_attempt_id: attemptId,
         });

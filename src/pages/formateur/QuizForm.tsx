@@ -48,6 +48,7 @@ export default function QuizForm() {
   const [tempsLimite, setTempsLimite] = useState(true); // Non = pas de compte à rebours, la copie part à la fin de la période
   const [afficherScore, setAfficherScore] = useState(true);
   const [afficherCorrection, setAfficherCorrection] = useState(true);
+  const [correctionImmediate, setCorrectionImmediate] = useState(false);
   const [afficherNombreAttendu, setAfficherNombreAttendu] = useState(true);
   const [prevenirParMail, setPrevenirParMail] = useState(true); // e-mail aux destinataires à la publication
   const [dateDebut, setDateDebut] = useState('');
@@ -112,7 +113,7 @@ export default function QuizForm() {
       if (id) {
         const { data: quiz, error } = await supabase
           .from('quizzes')
-          .select('title, status, time_limit_minutes, show_score, show_correction, show_expected_count, notify_on_publish, period_start, period_end')
+          .select('title, status, time_limit_minutes, show_score, show_correction, show_correction_immediate, show_expected_count, notify_on_publish, period_start, period_end')
           .eq('id', id)
           .single();
 
@@ -128,6 +129,7 @@ export default function QuizForm() {
         setTempsLimite(quiz.time_limit_minutes !== null);
         setAfficherScore(quiz.show_score);
         setAfficherCorrection(quiz.show_correction);
+        setCorrectionImmediate(quiz.show_correction_immediate);
         setAfficherNombreAttendu(quiz.show_expected_count);
         setPrevenirParMail(quiz.notify_on_publish);
         setDateDebut(versDatetimeLocal(quiz.period_start));
@@ -148,6 +150,7 @@ export default function QuizForm() {
     tempsLimite: boolean;
     afficherScore: boolean;
     afficherCorrection: boolean;
+    correctionImmediate: boolean;
     afficherNombreAttendu: boolean;
     prevenirParMail: boolean;
     dateDebut: string;
@@ -176,6 +179,7 @@ export default function QuizForm() {
         time_limit_minutes: valeurs.tempsLimite ? valeurs.dureeMinutes : null,
         show_score: valeurs.afficherScore,
         show_correction: valeurs.afficherCorrection,
+        show_correction_immediate: valeurs.correctionImmediate,
         show_expected_count: valeurs.afficherNombreAttendu,
         notify_on_publish: valeurs.prevenirParMail,
         period_start: new Date(valeurs.dateDebut).toISOString(),
@@ -227,6 +231,7 @@ export default function QuizForm() {
       tempsLimite,
       afficherScore,
       afficherCorrection,
+      correctionImmediate,
       afficherNombreAttendu,
       prevenirParMail,
       dateDebut,
@@ -258,6 +263,7 @@ export default function QuizForm() {
     tempsLimite,
     afficherScore,
     afficherCorrection,
+    correctionImmediate,
     afficherNombreAttendu,
     prevenirParMail,
     dateDebut,
@@ -306,6 +312,7 @@ export default function QuizForm() {
       time_limit_minutes: tempsLimite ? dureeMinutes : null,
       show_score: afficherScore,
       show_correction: afficherCorrection,
+      show_correction_immediate: correctionImmediate,
       show_expected_count: afficherNombreAttendu,
       notify_on_publish: prevenirParMail,
       period_start: new Date(dateDebut).toISOString(),
@@ -586,6 +593,12 @@ export default function QuizForm() {
           valeur={afficherCorrection}
           desactive={estPublie}
           onChange={setAfficherCorrection}
+        />
+        <Interrupteur
+          libelle="Afficher la correction détaillée immédiatement après validation"
+          valeur={correctionImmediate}
+          desactive={estPublie}
+          onChange={setCorrectionImmediate}
         />
         <Interrupteur
           libelle="Afficher à l'arbitre le nombre de réponses attendues (limite alors sa sélection à ce nombre)"
