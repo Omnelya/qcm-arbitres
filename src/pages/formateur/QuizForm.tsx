@@ -48,6 +48,7 @@ export default function QuizForm() {
   const [afficherScore, setAfficherScore] = useState(true);
   const [afficherCorrection, setAfficherCorrection] = useState(true);
   const [afficherNombreAttendu, setAfficherNombreAttendu] = useState(true);
+  const [prevenirParMail, setPrevenirParMail] = useState(true); // e-mail aux destinataires à la publication
   const [dateDebut, setDateDebut] = useState('');
   const [dateFin, setDateFin] = useState('');
   const [groupes, setGroupes] = useState<GroupRow[]>([]);
@@ -110,7 +111,7 @@ export default function QuizForm() {
       if (id) {
         const { data: quiz, error } = await supabase
           .from('quizzes')
-          .select('title, status, time_limit_minutes, show_score, show_correction, show_expected_count, period_start, period_end')
+          .select('title, status, time_limit_minutes, show_score, show_correction, show_expected_count, notify_on_publish, period_start, period_end')
           .eq('id', id)
           .single();
 
@@ -126,6 +127,7 @@ export default function QuizForm() {
         setAfficherScore(quiz.show_score);
         setAfficherCorrection(quiz.show_correction);
         setAfficherNombreAttendu(quiz.show_expected_count);
+        setPrevenirParMail(quiz.notify_on_publish);
         setDateDebut(versDatetimeLocal(quiz.period_start));
         setDateFin(versDatetimeLocal(quiz.period_end));
 
@@ -144,6 +146,7 @@ export default function QuizForm() {
     afficherScore: boolean;
     afficherCorrection: boolean;
     afficherNombreAttendu: boolean;
+    prevenirParMail: boolean;
     dateDebut: string;
     dateFin: string;
     groupes: string[];
@@ -171,6 +174,7 @@ export default function QuizForm() {
         show_score: valeurs.afficherScore,
         show_correction: valeurs.afficherCorrection,
         show_expected_count: valeurs.afficherNombreAttendu,
+        notify_on_publish: valeurs.prevenirParMail,
         period_start: new Date(valeurs.dateDebut).toISOString(),
         period_end: new Date(valeurs.dateFin).toISOString(),
       })
@@ -220,6 +224,7 @@ export default function QuizForm() {
       afficherScore,
       afficherCorrection,
       afficherNombreAttendu,
+      prevenirParMail,
       dateDebut,
       dateFin,
       groupes: Array.from(groupesSelectionnes),
@@ -249,6 +254,7 @@ export default function QuizForm() {
     afficherScore,
     afficherCorrection,
     afficherNombreAttendu,
+    prevenirParMail,
     dateDebut,
     dateFin,
     groupesSelectionnes,
@@ -296,6 +302,7 @@ export default function QuizForm() {
       show_score: afficherScore,
       show_correction: afficherCorrection,
       show_expected_count: afficherNombreAttendu,
+      notify_on_publish: prevenirParMail,
       period_start: new Date(dateDebut).toISOString(),
       period_end: new Date(dateFin).toISOString(),
       status: nouveauStatut,
@@ -329,7 +336,7 @@ export default function QuizForm() {
         .insert(Array.from(groupesSelectionnes).map((groupId) => ({ quiz_id: id, group_id: groupId })));
     }
 
-    if (nouveauStatut === 'published' && !etaitDejaPublie) {
+    if (nouveauStatut === 'published' && !etaitDejaPublie && prevenirParMail) {
       // Envoi "fire and forget" : on n'attend pas la fin (l'envoi réel des
       // mails se poursuit côté serveur) et un échec ne doit pas empêcher la
       // publication, déjà effective à ce stade.
@@ -540,6 +547,18 @@ export default function QuizForm() {
             {g.structure && <BadgeStructure structure={g.structure} />}
           </label>
         ))}
+      </div>
+
+      <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1 mt-6 pt-4 border-t border-border">
+        Publication
+      </label>
+      <div className="mb-4">
+        <Interrupteur
+          libelle="Prévenir par e-mail les personnes concernées lors de la publication"
+          valeur={prevenirParMail}
+          desactive={estPublie}
+          onChange={setPrevenirParMail}
+        />
       </div>
 
       <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1 mt-6 pt-4 border-t border-border">
