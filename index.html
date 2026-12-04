@@ -2,75 +2,31 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QCM Arbitres</title>
-    <!-- Icône de l'écran d'accueil : même montage que le dépôt QTPA (qui fonctionne sur iPhone) -->
-    <link rel="apple-touch-icon" href="%BASE_URL%logo-qcm.png" />
-    <link rel="manifest" href="%BASE_URL%manifest.json" />
-    <meta name="theme-color" content="#2E6B50" />
-    <meta name="apple-mobile-web-app-title" content="QCM Arbitres" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>QCM Arbitres a déménagé</title>
+    <link rel="canonical" href="https://qcm-arbitres.omnelya.fr/" />
     <script>
-      // Fait le pendant de public/404.html : si cette page a été atteinte
-      // via son détour (adresse encodée dans ?redirect=), on restaure la
-      // vraie adresse avant que l'application ne démarre, pour que le
-      // routeur (et le filet de sécurité de main.tsx) voient la bonne
-      // page dès le premier rendu.
-      (function () {
-        var params = new URLSearchParams(location.search);
-        var redirige = params.get('redirect');
-        if (redirige) {
-          history.replaceState(null, '', redirige);
-        }
-      })();
+      // Version 0.33.0 (04/12/2026) : le site a déménagé sur O2Switch.
+      // On garde la page demandée (ex. /qcm-arbitres/login, ou celle que 404.html a mise dans ?redirect=),
+      // mais jamais le reste de l'adresse : les jetons de connexion de l'ancien site n'y servent pas.
+      var demande = new URLSearchParams(location.search).get('redirect') || location.pathname;
+      var page = demande.split(/[?#]/)[0].replace(/^\/qcm-arbitres/, '') || '/';
+      location.replace('https://qcm-arbitres.omnelya.fr' + (page.charAt(0) === '/' ? page : '/'));
     </script>
-    <script>
-      // Filet de sécurité : si l'application ne démarre pas (erreur de
-      // configuration, fichier introuvable...), on affiche un message
-      // lisible avec la cause technique, au lieu d'une page blanche.
-      (function () {
-        function afficher(detail) {
-          var racine = document.getElementById('root');
-          if (!racine || racine.hasChildNodes()) return;
-          var boite = document.createElement('div');
-          boite.style.cssText = 'max-width:28rem;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif';
-          var titre = document.createElement('p');
-          titre.style.fontWeight = '600';
-          titre.textContent = "L'application n'a pas pu démarrer.";
-          var aide = document.createElement('p');
-          aide.style.cssText = 'color:#6B6B64;font-size:14px';
-          aide.textContent = 'Rechargez la page avec Ctrl+Maj+R (Cmd+Maj+R sur Mac). Si le problème continue, envoyez ce message à l\'administrateur :';
-          var pre = document.createElement('pre');
-          pre.style.cssText = 'white-space:pre-wrap;font-size:12px;background:#F7F7F5;border:1px solid #E3E1DB;border-radius:8px;padding:8px';
-          pre.textContent = String(detail);
-          boite.appendChild(titre);
-          boite.appendChild(aide);
-          boite.appendChild(pre);
-          racine.appendChild(boite);
-        }
-        window.addEventListener('error', function (e) {
-          var cible = e.target;
-          if (cible && cible.tagName === 'SCRIPT') {
-            afficher('Fichier non chargé : ' + (cible.src || ''));
-          } else if (e.message) {
-            afficher(e.message);
-          }
-        }, true);
-        window.addEventListener('unhandledrejection', function (e) {
-          afficher(e.reason && e.reason.message ? e.reason.message : e.reason);
-        });
-      })();
-    </script>
+    <meta http-equiv="refresh" content="3; url=https://qcm-arbitres.omnelya.fr/" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1f2937; }
+      main { max-width: 32rem; margin: 1.5rem; padding: 2rem; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .08); text-align: center; }
+      h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+      a { color: #1d4ed8; font-weight: 600; }
+    </style>
   </head>
-  <body class="bg-canvas text-ink font-sans antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <main>
+      <h1>Le site QCM Arbitres a déménagé</h1>
+      <p>Sa nouvelle adresse est :<br /><a href="https://qcm-arbitres.omnelya.fr/">qcm-arbitres.omnelya.fr</a></p>
+      <p>Vous allez y être conduit automatiquement. Pensez à mettre à jour vos favoris : votre adresse e-mail et votre mot de passe restent les mêmes.</p>
+    </main>
   </body>
 </html>
